@@ -754,11 +754,15 @@
       </div>
       <div class="opt-row">
         <div class="opt-title">성함</div>
-        <input id="cust-name" type="text" placeholder="예: 홍길동" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+        <input id="cust-name" type="text" placeholder="예: 홍길동" oninput="updatePreviewMsg()" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
       </div>
       <div class="opt-row">
         <div class="opt-title">연락처</div>
-        <input id="cust-phone" type="tel" placeholder="예: 010-1234-5678" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+        <input id="cust-phone" type="tel" placeholder="예: 010-1234-5678" oninput="updatePreviewMsg()" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      </div>
+      <div style="background:var(--surface-sub); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">📋 전송될 문의 내용 (카톡 상담 시 자동 복사 · 길게 눌러 복사 가능)</div>
+        <pre id="msg-preview" style="margin:0; font-family:inherit; font-size:12.5px; line-height:1.45; white-space:pre-wrap; word-break:break-word; color:var(--ink); user-select:text;"></pre>
       </div>
       <div class="m-cta-row" style="margin-bottom:8px;">
         <a id="btn-sms-send" class="m-cta m-call" href="#" onclick="return prepareSend('sms')">문자로 바로 신청</a>
@@ -958,6 +962,18 @@ function goQuoteStep2() {
   document.getElementById("step-select").style.display = "none";
   document.getElementById("step-apply").style.display = "block";
   updateSummary();
+  updatePreviewMsg();
+}
+
+function buildQuoteMsg() {
+  const name = (document.getElementById("cust-name").value || "").trim();
+  const phone = (document.getElementById("cust-phone").value || "").trim();
+  return `[현대오토장기렌트 견적신청]\n차량: ${activeCar.name}\n조건: ${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}\n신청자: ${name || "미입력"} (${phone || "연락처 미입력"})`;
+}
+
+function updatePreviewMsg() {
+  const pre = document.getElementById("msg-preview");
+  if (pre && activeCar) pre.textContent = buildQuoteMsg();
 }
 
 function backToStep1() {
@@ -982,9 +998,7 @@ function backToStep1() {
 })();
 
 function prepareSend(mode) {
-  const name = (document.getElementById("cust-name").value || "").trim();
-  const phone = (document.getElementById("cust-phone").value || "").trim();
-  const msg = `[현대오토장기렌트 견적신청]\n차량: ${activeCar.name}\n조건: ${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}\n신청자: ${name || "미입력"} (${phone || "연락처 미입력"})`;
+  const msg = buildQuoteMsg();
   if (mode === "sms") {
     document.getElementById("btn-sms-send").href = "sms:010-3527-8951?body=" + encodeURIComponent(msg);
     return true;
