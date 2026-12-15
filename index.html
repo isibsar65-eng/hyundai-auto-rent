@@ -742,7 +742,7 @@
       </div>
 
       <div class="m-cta-row">
-        <button class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="goQuoteStep2()">견적 분석 받아보기</button>
+        <a id="btn-direct-sms" class="m-cta m-kakao" href="#" onclick="return sendDirectSms()">바로 상담신청하기</a>
         <a class="m-cta m-call" href="tel:010-3527-8951">전화 바로 상담</a>
       </div>
     </div>
@@ -957,6 +957,16 @@ function updateSummary() {
   document.getElementById("m-summary").textContent = txt;
   const s2 = document.getElementById("m-summary-2");
   if (s2) s2.textContent = txt;
+  const smsBtn = document.getElementById("btn-direct-sms");
+  if (smsBtn && activeCar) {
+    const msg = `[현대오토장기렌트 견적신청]\n차량: ${activeCar.name}\n조건: ${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}`;
+    smsBtn.href = "sms:010-3527-8951?body=" + encodeURIComponent(msg);
+  }
+}
+
+function sendDirectSms() {
+  updateSummary();
+  return true;
 }
 
 function goQuoteStep2() {
