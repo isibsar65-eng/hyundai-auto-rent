@@ -775,7 +775,7 @@
 
 <div class="bottom-bar-wrap">
   <div class="bottom-bar">
-    <a id="btn-kakao-bottom" class="b-outline" href="https://pf.kakao.com/_vJBeX/chat">지금바로 물어보기</a>
+    <a id="btn-kakao-bottom" class="b-outline" href="sms:010-3527-8951?body=%5B%ED%98%84%EB%8C%80%EC%98%A4%ED%86%A0%EC%9E%A5%EA%B8%B0%EB%A0%8C%ED%8A%B8%20%EB%AC%B8%EC%9D%98%5D%0A%EC%B0%A8%EC%A2%85%20%EB%B0%8F%20%EA%B2%AC%EC%A0%81%20%EC%83%81%EB%8B%B4%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.">지금바로 물어보기</a>
     <a class="b-fill" href="tel:010-3527-8951">전화상담 (010-3527-8951)</a>
   </div>
 </div>
@@ -983,18 +983,6 @@ function backToStep1() {
   if (s1) s1.style.display = "block";
   if (s2) s2.style.display = "none";
 }
-
-(function initKakaoLinks() {
-  const ua = navigator.userAgent || "";
-  let targetUrl = "https://pf.kakao.com/_vJBeX/chat";
-  if (/Android/i.test(ua)) {
-    targetUrl = "https://pf.kakao.com/_vJBeX/chat";
-  } else if (/iPhone|iPad|iPod/i.test(ua)) {
-    targetUrl = "https://pf.kakao.com/_vJBeX/chat";
-  }
-  const b2 = document.getElementById("btn-kakao-bottom");
-  if (b2) b2.href = targetUrl;
-})();
 
 function prepareSend(mode) {
   const msg = buildQuoteMsg();
