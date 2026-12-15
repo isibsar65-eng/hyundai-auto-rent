@@ -755,7 +755,7 @@
       </div>
       <div class="m-cta-row" style="margin-bottom:8px;">
         <a id="btn-sms-send" class="m-cta m-call" href="#" onclick="return prepareSend('sms')">문자로 바로 신청</a>
-        <a id="btn-kakao-send" class="m-cta m-kakao" href="https://pf.kakao.com/_vJBeX" onclick="return prepareSend('kakao')">카톡으로 상담하기</a>
+        <a id="btn-kakao-send" class="m-cta m-kakao" href="https://pf.kakao.com/_vJBeX" onclick="return openKakaoChat(true)">카톡으로 상담하기</a>
       </div>
       <button type="button" onclick="backToStep1()" style="width:100%; border:1px solid var(--border); background:var(--surface-sub); color:var(--ink); border-radius:9px; padding:9px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;">← 조건 다시 고르기</button>
     </div>
@@ -764,7 +764,7 @@
 
 <div class="bottom-bar-wrap">
   <div class="bottom-bar">
-    <a class="b-outline" href="https://pf.kakao.com/_vJBeX">지금바로 물어보기</a>
+    <a class="b-outline" href="https://pf.kakao.com/_vJBeX" onclick="return openKakaoChat(false)">지금바로 물어보기</a>
     <a class="b-fill" href="tel:010-3527-8951">전화상담 (010-3527-8951)</a>
   </div>
 </div>
@@ -958,6 +958,22 @@ function backToStep1() {
   const s2 = document.getElementById("step-apply");
   if (s1) s1.style.display = "block";
   if (s2) s2.style.display = "none";
+}
+
+function openKakaoChat(withSummary) {
+  if (withSummary) {
+    prepareSend('kakao');
+  }
+  const ua = navigator.userAgent || "";
+  if (/Android/i.test(ua)) {
+    window.location.href = "intent://plusfriend/chat/_vJBeX#Intent;scheme=kakaoplus;package=com.kakao.talk;S.browser_fallback_url=https%3A%2F%2Fpf.kakao.com%2F_vJBeX;end";
+    return false;
+  }
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    window.location.href = "https://pf.kakao.com/_vJBeX/chat";
+    return false;
+  }
+  return true;
 }
 
 function prepareSend(mode) {
