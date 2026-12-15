@@ -738,11 +738,21 @@
       <div class="summary-box">
         <div style="font-size:12px; font-weight:700; color:var(--muted);">선택 조건 요약</div>
         <div id="m-summary" style="font-size:13px; font-weight:700; margin-top:4px;"></div>
-        <div style="font-size:12.5px; font-weight:800; color:var(--brand); margin-top:6px;">선택하신 조건으로 현대오토장기렌트 특판 견적서를 바로 안내해 드립니다.</div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--brand); margin-top:6px;">성함과 연락처만 남겨주시면 바로 특판 견적서를 안내해 드립니다.</div>
       </div>
 
+      <div class="opt-row" style="margin-top:12px;">
+        <div class="opt-title">성함</div>
+        <input id="direct-name" type="text" placeholder="예: 홍길동" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      </div>
+      <div class="opt-row">
+        <div class="opt-title">연락처</div>
+        <input id="direct-phone" type="tel" placeholder="예: 010-1234-5678" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      </div>
+      <div id="direct-msg-status" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin-top:10px; text-align:center;"></div>
+
       <div class="m-cta-row">
-        <a id="btn-direct-sms" class="m-cta m-kakao" href="#" onclick="return sendDirectSms()">바로 상담신청하기</a>
+        <button id="btn-direct-submit" class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="submitDirectLead()">바로 상담신청하기</button>
         <a class="m-cta m-call" href="tel:010-3527-8951">전화 바로 상담</a>
       </div>
     </div>
@@ -957,16 +967,61 @@ function updateSummary() {
   document.getElementById("m-summary").textContent = txt;
   const s2 = document.getElementById("m-summary-2");
   if (s2) s2.textContent = txt;
-  const smsBtn = document.getElementById("btn-direct-sms");
-  if (smsBtn && activeCar) {
-    const msg = `[현대오토장기렌트 견적신청]\n차량: ${activeCar.name}\n조건: ${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}`;
-    smsBtn.href = "sms:010-3527-8951?body=" + encodeURIComponent(msg);
-  }
 }
 
-function sendDirectSms() {
-  updateSummary();
-  return true;
+async function submitDirectLead() {
+  if (!activeCar) return;
+  const nameEl = document.getElementById("direct-name");
+  const phoneEl = document.getElementById("direct-phone");
+  const statusEl = document.getElementById("direct-msg-status");
+  const btn = document.getElementById("btn-direct-submit");
+  const name = (nameEl.value || "").trim();
+  const phone = (phoneEl.value || "").trim();
+  if (!name || !phone) {
+    statusEl.style.display = "block";
+    statusEl.style.background = "#fef2f2";
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "성함과 연락처를 입력해 주세요.";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "접수 중...";
+  statusEl.style.display = "none";
+  const cond = `${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}`;
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: "756e3baf-9e6b-4c5a-9955-d63ce3e8b38a",
+        subject: `[현대오토장기렌트 상담신청] ${activeCar.name} - ${name}`,
+        from_name: "현대오토장기렌트",
+        차종: activeCar.name,
+        조건: cond,
+        성함: name,
+        연락처: phone
+      })
+    });
+    const data = await res.json();
+    if (data && data.success) {
+      statusEl.style.display = "block";
+      statusEl.style.background = "#ecfdf5";
+      statusEl.style.color = "#047857";
+      statusEl.textContent = "✅ 상담 신청이 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.";
+      nameEl.value = "";
+      phoneEl.value = "";
+    } else {
+      throw new Error((data && data.message) || "접수 실패");
+    }
+  } catch (e) {
+    statusEl.style.display = "block";
+    statusEl.style.background = "#fef2f2";
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "접수 중 일시 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "바로 상담신청하기";
+  }
 }
 
 function goQuoteStep2() {
