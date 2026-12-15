@@ -727,22 +727,44 @@
       </div>
     </div>
 
-    <div class="summary-box">
-      <div style="font-size:12px; font-weight:700; color:var(--muted);">선택 조건 요약</div>
-      <div id="m-summary" style="font-size:13px; font-weight:700; margin-top:4px;"></div>
-      <div style="font-size:12.5px; font-weight:800; color:var(--brand); margin-top:6px;">선택하신 조건으로 현대오토장기렌트 특판 견적서를 바로 안내해 드립니다.</div>
+    <div id="step-select">
+      <div class="summary-box">
+        <div style="font-size:12px; font-weight:700; color:var(--muted);">선택 조건 요약</div>
+        <div id="m-summary" style="font-size:13px; font-weight:700; margin-top:4px;"></div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--brand); margin-top:6px;">선택하신 조건으로 현대오토장기렌트 특판 견적서를 바로 안내해 드립니다.</div>
+      </div>
+
+      <div class="m-cta-row">
+        <button class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="goQuoteStep2()">견적 분석 받아보기</button>
+        <a class="m-cta m-call" href="tel:010-3527-8951">전화 바로 상담</a>
+      </div>
     </div>
 
-    <div class="m-cta-row">
-      <a class="m-cta m-kakao" href="https://pf.kakao.com/_vJBeX/chat" target="_blank" rel="noopener">견적 분석 받아보기</a>
-      <a class="m-cta m-call" href="tel:010-3527-8951">전화 바로 상담</a>
+    <div id="step-apply" style="display:none;">
+      <div class="summary-box" style="margin-top:0;">
+        <div style="font-size:12px; font-weight:700; color:var(--muted);">신청 차량 및 조건</div>
+        <div id="m-summary-2" style="font-size:13px; font-weight:700; margin-top:4px;"></div>
+      </div>
+      <div class="opt-row">
+        <div class="opt-title">성함</div>
+        <input id="cust-name" type="text" placeholder="예: 홍길동" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      </div>
+      <div class="opt-row">
+        <div class="opt-title">연락처</div>
+        <input id="cust-phone" type="tel" placeholder="예: 010-1234-5678" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      </div>
+      <div class="m-cta-row" style="margin-bottom:8px;">
+        <a id="btn-sms-send" class="m-cta m-call" href="#" onclick="return prepareSend('sms')">문자로 바로 신청</a>
+        <a id="btn-kakao-send" class="m-cta m-kakao" href="https://pf.kakao.com/_vJBeX/chat" onclick="return prepareSend('kakao')">카톡으로 상담하기</a>
+      </div>
+      <button type="button" onclick="backToStep1()" style="width:100%; border:1px solid var(--border); background:var(--surface-sub); color:var(--ink); border-radius:9px; padding:9px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;">← 조건 다시 고르기</button>
     </div>
   </div>
 </div>
 
 <div class="bottom-bar-wrap">
   <div class="bottom-bar">
-    <a class="b-outline" href="https://pf.kakao.com/_vJBeX/chat" target="_blank" rel="noopener">지금바로 물어보기</a>
+    <a class="b-outline" href="https://pf.kakao.com/_vJBeX/chat">지금바로 물어보기</a>
     <a class="b-fill" href="tel:010-3527-8951">전화상담 (010-3527-8951)</a>
   </div>
 </div>
@@ -890,6 +912,7 @@ function resetFilters() {
 
 function openModal(car) {
   activeCar = car;
+  backToStep1();
   document.getElementById("m-maker").textContent = car.maker;
   document.getElementById("m-name").textContent = car.name;
   document.getElementById("m-msrp").textContent = car.msrpRange || car.msrp;
@@ -918,8 +941,37 @@ function pickOpt(key, val, btn) {
 }
 
 function updateSummary() {
-  document.getElementById("m-summary").textContent =
-    `${activeCar.name} · ${optState.fuel} · ${optState.method} ${optState.term} · ${optState.dep} · ${optState.pre} · ${optState.age} · ${optState.km}`;
+  const txt = `${activeCar.name} · ${optState.fuel} · ${optState.method} ${optState.term} · ${optState.dep} · ${optState.pre} · ${optState.age} · ${optState.km}`;
+  document.getElementById("m-summary").textContent = txt;
+  const s2 = document.getElementById("m-summary-2");
+  if (s2) s2.textContent = txt;
+}
+
+function goQuoteStep2() {
+  document.getElementById("step-select").style.display = "none";
+  document.getElementById("step-apply").style.display = "block";
+  updateSummary();
+}
+
+function backToStep1() {
+  const s1 = document.getElementById("step-select");
+  const s2 = document.getElementById("step-apply");
+  if (s1) s1.style.display = "block";
+  if (s2) s2.style.display = "none";
+}
+
+function prepareSend(mode) {
+  const name = (document.getElementById("cust-name").value || "").trim();
+  const phone = (document.getElementById("cust-phone").value || "").trim();
+  const msg = `[현대오토장기렌트 견적신청]\n차량: ${activeCar.name}\n조건: ${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}\n신청자: ${name || "미입력"} (${phone || "연락처 미입력"})`;
+  if (mode === "sms") {
+    document.getElementById("btn-sms-send").href = "sms:010-3527-8951?body=" + encodeURIComponent(msg);
+    return true;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).catch(() => {});
+  }
+  return true;
 }
 
 function closeModal(e) {
