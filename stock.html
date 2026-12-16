@@ -387,7 +387,7 @@ function cardHTML(c) {
 function render() {
   const list = filtered();
   const assets = list.reduce((s, c) => s + c.qty, 0);
-  document.getElementById('result-count').textContent = `차량 ${assets}대 · ${list.length}종`;
+  document.getElementById('result-count').textContent = `차량 ${won(assets)}대 · ${won(list.length)}종`;
   const grid = document.getElementById('grid');
   if (!list.length) {
     grid.innerHTML = '<div class="empty">조건에 맞는 재고가 없습니다. 필터를 바꾸거나 전화로 문의해 주세요.</div>';
