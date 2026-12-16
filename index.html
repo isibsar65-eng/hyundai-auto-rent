@@ -484,6 +484,43 @@
     color: #fff;
     border-color: var(--brand);
   }
+
+  /* 개인정보 수집·이용 동의 */
+  .consent {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0 10px;
+  }
+  .consent.need { border-color: var(--brand); background: var(--brand-soft); }
+  .consent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .consent-check {
+    display: flex; align-items: flex-start; gap: 7px;
+    font-size: 12.5px; font-weight: 700; color: var(--ink);
+    line-height: 1.4; cursor: pointer;
+  }
+  .consent-check input {
+    flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0;
+    accent-color: var(--brand); cursor: pointer;
+  }
+  .consent-check b { color: var(--brand); font-weight: 900; }
+  .consent-toggle {
+    flex: 0 0 auto;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    border-radius: 7px; padding: 4px 8px;
+    font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer;
+    white-space: nowrap;
+  }
+  .consent-detail {
+    margin-top: 9px; padding-top: 9px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px; line-height: 1.6; color: var(--muted);
+  }
+  .consent-detail[hidden] { display: none; }
+  .consent-detail dl { margin: 0; display: grid; grid-template-columns: 86px 1fr; gap: 4px 8px; }
+  .consent-detail dt { font-weight: 800; color: var(--ink); }
+  .consent-detail dd { margin: 0; }
   .summary-box {
     background: var(--brand-soft);
     border-radius: 12px;
@@ -796,6 +833,30 @@
       </div>
       <div id="direct-msg-status" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin-top:10px; text-align:center;"></div>
 
+      <div class="consent" id="consent-box-main">
+        <div class="consent-head">
+          <label class="consent-check" for="consent-check-main">
+            <input type="checkbox" id="consent-check-main" onchange="this.closest('.consent').classList.remove('need')">
+            <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+          </label>
+          <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-main" onclick="toggleConsent('consent-detail-main', this)">내용 보기 ▾</button>
+        </div>
+        <div class="consent-detail" id="consent-detail-main" hidden>
+          <dl>
+            <dt>수집·이용 목적</dt>
+            <dd>장기렌트·리스 차량 견적 산출 및 상담 안내</dd>
+            <dt>수집 항목</dt>
+            <dd>성함, 연락처, 희망지역(선구매 시), 선택 차종·이용 조건</dd>
+            <dt>보유·이용 기간</dt>
+            <dd>상담 목적 달성 시 또는 고객의 동의 철회 요청 시까지 (관계 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관)</dd>
+            <dt>동의 거부 권리</dt>
+            <dd>개인정보 수집·이용 동의를 거부할 수 있으나, 거부 시 온라인 상담 신청이 제한됩니다.</dd>
+            <dt>문의처</dt>
+            <dd>현대오토장기렌트 (010-3527-8951)</dd>
+          </dl>
+        </div>
+      </div>
+
       <div class="m-cta-row">
         <button id="btn-direct-submit" class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="submitDirectLead()">바로 상담신청하기</button>
         <a class="m-cta m-call" href="tel:010-3527-8951">전화 바로 상담</a>
@@ -1029,12 +1090,34 @@ function updateSummary() {
   if (s2) s2.textContent = txt;
 }
 
+function toggleConsent(detailId, btn) {
+  const box = document.getElementById(detailId);
+  if (!box) return;
+  const willOpen = box.hidden;
+  box.hidden = !willOpen;
+  btn.textContent = willOpen ? "내용 접기 ▴" : "내용 보기 ▾";
+  btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
+
 async function submitDirectLead() {
   if (!activeCar) return;
   const nameEl = document.getElementById("direct-name");
   const phoneEl = document.getElementById("direct-phone");
   const statusEl = document.getElementById("direct-msg-status");
   const btn = document.getElementById("btn-direct-submit");
+  const consentEl = document.getElementById("consent-check-main");
+  if (!consentEl || !consentEl.checked) {
+    const cbox = document.getElementById("consent-box-main");
+    if (cbox) {
+      cbox.classList.add("need");
+      cbox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    statusEl.style.display = "block";
+    statusEl.style.background = "#fef2f2";
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "개인정보 수집·이용에 동의해 주세요.";
+    return;
+  }
   const name = (nameEl.value || "").trim();
   const phone = (phoneEl.value || "").trim();
   if (!name || !phone) {
@@ -1059,7 +1142,8 @@ async function submitDirectLead() {
         차종: activeCar.name,
         조건: cond,
         성함: name,
-        연락처: phone
+        연락처: phone,
+        개인정보동의: "동의함 (개인정보 수집·이용)"
       })
     });
     const data = await res.json();
@@ -1070,6 +1154,7 @@ async function submitDirectLead() {
       statusEl.textContent = "✅ 상담 신청이 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.";
       nameEl.value = "";
       phoneEl.value = "";
+      if (consentEl) consentEl.checked = false;
     } else {
       throw new Error((data && data.message) || "접수 실패");
     }
