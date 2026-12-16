@@ -313,26 +313,50 @@ function chips(el, list, key) {
     const v = b.dataset.v;
     if (state[key].has(v)) state[key].delete(v); else state[key].add(v);
     b.classList.toggle('on');
-    state.shown = PAGE; render();
+    state.shown = PAGE; refreshDependent(); render();
   });
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const optionsFor = (list, allLabel) =>
+  `<option value="">${allLabel}</option>` + list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+
+/* 제조사·연료 선택 → 차종 목록, 제조사·연료·차종 선택 → 외장색 목록을 다시 채운다.
+   선택해 둔 차종·외장색이 새 목록에 없으면 '전체'로 되돌린다. */
+function refreshDependent() {
+  const base = CARS.filter(c =>
+    (!state.makers.size || state.makers.has(c.maker)) &&
+    (!state.fuels.size || state.fuels.has(c.fuel)));
+  const uniq = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+
+  const models = uniq(base.map(c => c.model));
+  if (state.model && !models.includes(state.model)) state.model = '';
+  const ms = document.getElementById('f-model');
+  ms.innerHTML = optionsFor(models, '전체 차종');
+  ms.value = state.model;
+
+  const colors = uniq(base.filter(c => !state.model || c.model === state.model).map(c => c.ext));
+  if (state.color && !colors.includes(state.color)) state.color = '';
+  const cs = document.getElementById('f-color');
+  cs.innerHTML = optionsFor(colors, '외장색 전체');
+  cs.value = state.color;
 }
 
 function initFilters() {
   chips(document.getElementById('f-maker'), DATA.meta.makers, 'makers');
   chips(document.getElementById('f-fuel'), DATA.meta.fuels, 'fuels');
   const ms = document.getElementById('f-model');
-  DATA.meta.models.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; ms.appendChild(o); });
   const cs = document.getElementById('f-color');
-  DATA.meta.colors.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; cs.appendChild(o); });
-  ms.onchange = e => { state.model = e.target.value; state.shown = PAGE; render(); };
+  ms.onchange = e => { state.model = e.target.value; state.shown = PAGE; refreshDependent(); render(); };
   cs.onchange = e => { state.color = e.target.value; state.shown = PAGE; render(); };
   document.getElementById('f-sort').onchange = e => { state.sort = e.target.value; render(); };
   document.getElementById('f-q').oninput = e => { state.q = e.target.value.trim().toLowerCase(); state.shown = PAGE; render(); };
   document.getElementById('btn-reset').onclick = () => {
     state.makers.clear(); state.fuels.clear(); state.model = ''; state.color = ''; state.q = ''; state.sort = 'price-asc'; state.shown = PAGE;
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
-    document.getElementById('f-model').value = ''; document.getElementById('f-color').value = ''; document.getElementById('f-q').value = '';
+    document.getElementById('f-q').value = '';
     document.getElementById('f-sort').value = 'price-asc';
+    refreshDependent();
     render();
   };
   document.getElementById('btn-more').onclick = () => { state.shown += PAGE; render(); };
@@ -520,6 +544,7 @@ document.getElementById('st-assets').textContent = won(DATA.totalAssets);
 document.getElementById('st-groups').textContent = won(CARS.length);
 document.getElementById('st-date').textContent = DATA.generated;
 initFilters();
+refreshDependent();
 render();
 </script>
 </body>
