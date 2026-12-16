@@ -836,7 +836,7 @@
       <div class="consent" id="consent-box-main">
         <div class="consent-head">
           <label class="consent-check" for="consent-check-main">
-            <input type="checkbox" id="consent-check-main" onchange="this.closest('.consent').classList.remove('need')">
+            <input type="checkbox" id="consent-check-main" onchange="consentChanged(this, 'direct-msg-status')">
             <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
           </label>
           <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-main" onclick="toggleConsent('consent-detail-main', this)">내용 보기 ▾</button>
@@ -1088,6 +1088,12 @@ function updateSummary() {
   document.getElementById("m-summary").textContent = txt;
   const s2 = document.getElementById("m-summary-2");
   if (s2) s2.textContent = txt;
+}
+
+function consentChanged(el, statusId) {
+  el.closest(".consent").classList.remove("need");
+  const st = document.getElementById(statusId);
+  if (st && st.textContent.indexOf("개인정보 수집·이용에 동의해 주세요.") === 0) st.style.display = "none";
 }
 
 function toggleConsent(detailId, btn) {
