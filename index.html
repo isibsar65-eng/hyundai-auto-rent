@@ -619,7 +619,7 @@
     </div>
 
     <a href="stock.html" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 6px; padding:11px 14px; border-radius:12px; background:var(--brand-soft); border:1px solid var(--brand); text-decoration:none;">
-      <span style="font-size:13px; font-weight:800; color:var(--brand);">🚗 선구매 즉시출고 재고 1,108대 견적 보기</span>
+      <span style="font-size:13px; font-weight:800; color:var(--brand);">🚗 선구매 즉시출고 재고 견적 보기</span>
       <span style="font-size:12px; font-weight:800; color:var(--brand);">바로가기 →</span>
     </a>
 
@@ -863,35 +863,68 @@
       </div>
     </div>
 
-    <div id="step-apply" style="display:none;">
-      <div class="summary-box" style="margin-top:0;">
-        <div style="font-size:12px; font-weight:700; color:var(--muted);">신청 차량 및 조건</div>
-        <div id="m-summary-2" style="font-size:13px; font-weight:700; margin-top:4px;"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="quick-bg" onclick="closeQuick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <span class="maker-tag">빠른 문의</span>
+        <h3 style="margin:6px 0 2px; font-size:18px; font-weight:800;">지금바로 물어보기</h3>
+        <div style="font-size:12.5px; color:var(--muted); font-weight:600;">성함과 연락처를 남겨주시면 빠르게 답변드립니다.</div>
       </div>
-      <div class="opt-row">
-        <div class="opt-title">성함</div>
-        <input id="cust-name" type="text" placeholder="예: 홍길동" oninput="updatePreviewMsg()" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      <button class="m-close" type="button" onclick="closeQuick()">✕</button>
+    </div>
+
+    <div class="opt-row" style="margin-top:12px;">
+      <div class="opt-title">성함</div>
+      <input id="quick-name" type="text" placeholder="예: 홍길동" autocomplete="name" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+    </div>
+    <div class="opt-row">
+      <div class="opt-title">연락처</div>
+      <input id="quick-phone" type="tel" placeholder="예: 010-1234-5678" autocomplete="tel" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+    </div>
+    <div class="opt-row">
+      <div class="opt-title">문의 내용</div>
+      <textarea id="quick-msg" rows="3" placeholder="예: 카니발 HEV 60개월 견적 문의드립니다." style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink); resize:vertical;"></textarea>
+    </div>
+    <div id="quick-status" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin-top:10px; text-align:center;"></div>
+
+    <div class="consent" id="consent-box-quick">
+      <div class="consent-head">
+        <label class="consent-check" for="consent-check-quick">
+          <input type="checkbox" id="consent-check-quick" onchange="consentChanged(this, 'quick-status')">
+          <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span>
+        </label>
+        <button type="button" class="consent-toggle" aria-expanded="false" aria-controls="consent-detail-quick" onclick="toggleConsent('consent-detail-quick', this)">내용 보기 ▾</button>
       </div>
-      <div class="opt-row">
-        <div class="opt-title">연락처</div>
-        <input id="cust-phone" type="tel" placeholder="예: 010-1234-5678" oninput="updatePreviewMsg()" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
+      <div class="consent-detail" id="consent-detail-quick" hidden>
+        <dl>
+          <dt>수집·이용 목적</dt>
+          <dd>장기렌트·리스 차량 견적 산출 및 상담 안내</dd>
+          <dt>수집 항목</dt>
+          <dd>성함, 연락처, 문의 내용</dd>
+          <dt>보유·이용 기간</dt>
+          <dd>상담 목적 달성 시 또는 고객의 동의 철회 요청 시까지 (관계 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관)</dd>
+          <dt>동의 거부 권리</dt>
+          <dd>개인정보 수집·이용 동의를 거부할 수 있으나, 거부 시 온라인 상담 신청이 제한됩니다.</dd>
+          <dt>문의처</dt>
+          <dd>현대오토장기렌트 (010-3527-8951)</dd>
+        </dl>
       </div>
-      <div style="background:var(--surface-sub); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
-        <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:4px;">📋 전송될 문의 내용</div>
-        <pre id="msg-preview" style="margin:0; font-family:inherit; font-size:12.5px; line-height:1.45; white-space:pre-wrap; word-break:break-word; color:var(--ink); user-select:text;"></pre>
-      </div>
-      <div class="m-cta-row" style="margin-bottom:6px; grid-template-columns:1fr;">
-        <a id="btn-sms-send" class="m-cta m-kakao" href="#" onclick="return prepareSend('sms')">카톡으로 신청하기</a>
-      </div>
-      <div style="text-align:center; font-size:11px; color:var(--muted); margin-bottom:10px;">※ 빠른 상담 접수를 위해 문자 발송 화면으로 바로 연결됩니다</div>
-      <button type="button" onclick="backToStep1()" style="width:100%; border:1px solid var(--border); background:var(--surface-sub); color:var(--ink); border-radius:9px; padding:9px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;">← 조건 다시 고르기</button>
+    </div>
+
+    <div class="m-cta-row" style="grid-template-columns:1fr;">
+      <button id="btn-quick-submit" class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="submitQuickLead()">빠른 문의 보내기</button>
+      <a class="m-cta m-call" href="tel:010-3527-8951">전화 바로 상담 (010-3527-8951)</a>
     </div>
   </div>
 </div>
 
 <div class="bottom-bar-wrap">
   <div class="bottom-bar">
-    <a id="btn-kakao-bottom" class="b-outline" href="sms:010-3527-8951?body=%5B%ED%98%84%EB%8C%80%EC%98%A4%ED%86%A0%EC%9E%A5%EA%B8%B0%EB%A0%8C%ED%8A%B8%20%EB%AC%B8%EC%9D%98%5D%0A%EC%B0%A8%EC%A2%85%20%EB%B0%8F%20%EA%B2%AC%EC%A0%81%20%EC%83%81%EB%8B%B4%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.">지금바로 물어보기</a>
+    <a id="btn-quick-bottom" class="b-outline" href="#" onclick="return openQuickInquiry(event)">지금바로 물어보기</a>
     <a class="b-fill" href="tel:010-3527-8951">전화상담 (010-3527-8951)</a>
   </div>
 </div>
@@ -905,6 +938,8 @@ const IMPORT_MAKERS = new Set(["벤츠", "BMW", "아우디", "테슬라"]);
 const PRICES = ["전체", "50만원 이하", "50~70만원", "70~100만원", "100만원 이상"];
 const TYPES = ["전체", "경 ∙ 소형승용", "중형승용", "대형승용", "SUV ∙ RV", "화물 ∙ 승합"];
 const FUELS = ["전체", "가솔린", "디젤(경유)", "LPG", "하이브리드", "전기 ∙ 수소"];
+// 차량 데이터의 차종 표기 공백을 필터 목록과 동일하게 정리 (예: "SUV  ∙  RV" → "SUV ∙ RV")
+CARS.forEach(c => { c.type = (c.type || "").replace(/\s*∙\s*/g, " ∙ ").replace(/\s+/g, " ").trim(); });
 
 const HOT_NAMES = ["디 올 뉴 셀토스 26년형", "싼타페 26년형", "더 뉴 쏘렌토 27년형", "더 뉴 스포티지 27년형", "그랑 콜레오스 27년형"];
 let hotIdx = 0;
@@ -1021,6 +1056,7 @@ function setSection(sec, btn) {
   document.getElementById("sec-reviews").classList.toggle("visible", sec === "reviews");
   document.getElementById("sec-faq").classList.toggle("visible", sec === "faq");
   document.getElementById("sec-notice").classList.toggle("visible", sec === "notice");
+  if (sec === "quote") document.getElementById("car-grid").scrollIntoView({ behavior: "smooth", block: "start" });
   if (sec === "reviews") document.getElementById("sec-reviews").scrollIntoView({ behavior: "smooth" });
   if (sec === "faq") document.getElementById("sec-faq").scrollIntoView({ behavior: "smooth" });
   if (sec === "notice") document.getElementById("sec-notice").scrollIntoView({ behavior: "smooth" });
@@ -1048,7 +1084,6 @@ function sheetShift(c) {
 
 function openModal(car) {
   activeCar = car;
-  backToStep1();
   const thumb = document.getElementById("m-thumb");
   const thumbImg = document.getElementById("m-img");
   thumb.style.display = "block";
@@ -1080,14 +1115,11 @@ function pickOpt(key, val, btn) {
   btn.classList.add("active");
   optState[key] = val;
   updateSummary();
-  updatePreviewMsg();
 }
 
 function updateSummary() {
   const txt = `${activeCar.name} · ${optState.fuel} · ${optState.method} ${optState.term} · ${optState.dep} · ${optState.pre} · ${optState.age} · ${optState.km}`;
   document.getElementById("m-summary").textContent = txt;
-  const s2 = document.getElementById("m-summary-2");
-  if (s2) s2.textContent = txt;
 }
 
 function consentChanged(el, statusId) {
@@ -1175,41 +1207,91 @@ async function submitDirectLead() {
   }
 }
 
-function goQuoteStep2() {
-  document.getElementById("step-select").style.display = "none";
-  document.getElementById("step-apply").style.display = "block";
-  updateSummary();
-  updatePreviewMsg();
+/* ── 빠른 문의 모달 (인앱 브라우저에서도 오류 없이 Web3Forms로 바로 접수) ── */
+function openQuickInquiry(e) {
+  if (e) e.preventDefault();
+  const st = document.getElementById("quick-status");
+  if (st) st.style.display = "none";
+  document.getElementById("quick-bg").classList.add("open");
+  return false;
 }
 
-function buildQuoteMsg() {
-  const name = (document.getElementById("cust-name").value || "").trim();
-  const phone = (document.getElementById("cust-phone").value || "").trim();
-  return `[현대오토장기렌트 견적신청]\n차량: ${activeCar.name}\n조건: ${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}\n신청자: ${name || "미입력"} (${phone || "연락처 미입력"})`;
-}
-
-function updatePreviewMsg() {
-  const pre = document.getElementById("msg-preview");
-  if (pre && activeCar) pre.textContent = buildQuoteMsg();
-}
-
-function backToStep1() {
-  const s1 = document.getElementById("step-select");
-  const s2 = document.getElementById("step-apply");
-  if (s1) s1.style.display = "block";
-  if (s2) s2.style.display = "none";
-}
-
-function prepareSend(mode) {
-  const msg = buildQuoteMsg();
-  if (mode === "sms") {
-    document.getElementById("btn-sms-send").href = "sms:010-3527-8951?body=" + encodeURIComponent(msg);
-    return true;
+function closeQuick(e) {
+  if (!e || e.target.id === "quick-bg") {
+    document.getElementById("quick-bg").classList.remove("open");
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(msg).catch(() => {});
+}
+
+async function submitQuickLead() {
+  const nameEl = document.getElementById("quick-name");
+  const phoneEl = document.getElementById("quick-phone");
+  const msgEl = document.getElementById("quick-msg");
+  const statusEl = document.getElementById("quick-status");
+  const btn = document.getElementById("btn-quick-submit");
+  const consentEl = document.getElementById("consent-check-quick");
+  if (!consentEl || !consentEl.checked) {
+    const cbox = document.getElementById("consent-box-quick");
+    if (cbox) {
+      cbox.classList.add("need");
+      cbox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    statusEl.style.display = "block";
+    statusEl.style.background = "#fef2f2";
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "개인정보 수집·이용에 동의해 주세요.";
+    return;
   }
-  return true;
+  const name = (nameEl.value || "").trim();
+  const phone = (phoneEl.value || "").trim();
+  const content = (msgEl.value || "").trim();
+  if (!name || !phone) {
+    statusEl.style.display = "block";
+    statusEl.style.background = "#fef2f2";
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "성함과 연락처를 입력해 주세요.";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "접수 중...";
+  statusEl.style.display = "none";
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: "756e3baf-9e6b-4c5a-9955-d63ce3e8b38a",
+        subject: `[현대오토장기렌트 상담신청] 빠른 문의 - ${name}`,
+        from_name: "현대오토장기렌트",
+        상담구분: "빠른 문의 (지금바로 물어보기)",
+        성함: name,
+        연락처: phone,
+        문의내용: content || "간편 문의",
+        개인정보동의: "동의함 (개인정보 수집·이용)",
+        message: `[현대오토장기렌트 빠른 문의]\n성함: ${name}\n연락처: ${phone}\n문의내용: ${content || "간편 문의"}`
+      })
+    });
+    const data = await res.json();
+    if (data && data.success) {
+      statusEl.style.display = "block";
+      statusEl.style.background = "#ecfdf5";
+      statusEl.style.color = "#047857";
+      statusEl.textContent = "✅ 문의가 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.";
+      nameEl.value = "";
+      phoneEl.value = "";
+      msgEl.value = "";
+      consentEl.checked = false;
+    } else {
+      throw new Error((data && data.message) || "접수 실패");
+    }
+  } catch (err) {
+    statusEl.style.display = "block";
+    statusEl.style.background = "#fef2f2";
+    statusEl.style.color = "#b91c1c";
+    statusEl.textContent = "접수 중 일시 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "빠른 문의 보내기";
+  }
 }
 
 function closeModal(e) {
@@ -1217,6 +1299,13 @@ function closeModal(e) {
     document.getElementById("modal-bg").classList.remove("open");
   }
 }
+
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape") {
+    document.getElementById("modal-bg").classList.remove("open");
+    document.getElementById("quick-bg").classList.remove("open");
+  }
+});
 
 function initFilters() {
   buildChips("f-maker", MAKERS, "makers");
