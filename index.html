@@ -424,6 +424,7 @@
     width: 100%;
     max-width: 520px;
     max-height: 88vh;
+    max-height: 88dvh;
     overflow-y: auto;
     background: var(--surface);
     border-radius: 20px;
@@ -551,8 +552,10 @@
     z-index: 50;
     display: flex;
     justify-content: center;
+    pointer-events: none;
   }
   .bottom-bar {
+    pointer-events: auto;
     width: 100%;
     max-width: 540px;
     background: var(--surface);
@@ -831,8 +834,6 @@
         <div class="opt-title">연락처</div>
         <input id="direct-phone" type="tel" placeholder="예: 010-1234-5678" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink);">
       </div>
-      <div id="direct-msg-status" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin-top:10px; text-align:center;"></div>
-
       <div class="consent" id="consent-box-main">
         <div class="consent-head">
           <label class="consent-check" for="consent-check-main">
@@ -856,6 +857,8 @@
           </dl>
         </div>
       </div>
+
+      <div id="direct-msg-status" role="status" aria-live="polite" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin:0 0 10px; text-align:center;"></div>
 
       <div class="m-cta-row">
         <button id="btn-direct-submit" class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="submitDirectLead()">바로 상담신청하기</button>
@@ -889,8 +892,6 @@
       <div class="opt-title">문의 내용</div>
       <textarea id="quick-msg" rows="3" placeholder="예: 카니발 HEV 60개월 견적 문의드립니다." style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--ink); resize:vertical;"></textarea>
     </div>
-    <div id="quick-status" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin-top:10px; text-align:center;"></div>
-
     <div class="consent" id="consent-box-quick">
       <div class="consent-head">
         <label class="consent-check" for="consent-check-quick">
@@ -914,6 +915,8 @@
         </dl>
       </div>
     </div>
+
+    <div id="quick-status" role="status" aria-live="polite" style="display:none; padding:11px 12px; border-radius:10px; font-size:13px; font-weight:700; margin:0 0 10px; text-align:center;"></div>
 
     <div class="m-cta-row" style="grid-template-columns:1fr;">
       <button id="btn-quick-submit" class="m-cta m-kakao" type="button" style="border:none; cursor:pointer; font-family:inherit;" onclick="submitQuickLead()">빠른 문의 보내기</button>
@@ -1164,6 +1167,10 @@ function sheetShift(c) {
 
 function openModal(car) {
   activeCar = car;
+  const statusEl = document.getElementById("direct-msg-status");
+  if (statusEl) { statusEl.style.display = "none"; statusEl.textContent = ""; }
+  const cbox = document.getElementById("consent-box-main");
+  if (cbox) cbox.classList.remove("need");
   const thumb = document.getElementById("m-thumb");
   const thumbImg = document.getElementById("m-img");
   thumb.style.display = "block";
@@ -1188,6 +1195,9 @@ function openModal(car) {
 
   updateSummary();
   document.getElementById("modal-bg").classList.add("open");
+  document.body.style.overflow = "hidden";
+  const modalEl = document.querySelector("#modal-bg .modal");
+  if (modalEl) modalEl.scrollTop = 0;
 }
 
 function pickOpt(key, val, btn) {
@@ -1217,6 +1227,42 @@ function toggleConsent(detailId, btn) {
   btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
 }
 
+function showLeadStatus(el, kind, text) {
+  if (!el) return;
+  el.style.display = "block";
+  if (kind === "ok") {
+    el.style.background = "#ecfdf5";
+    el.style.color = "#047857";
+  } else if (kind === "warn") {
+    el.style.background = "#fffbeb";
+    el.style.color = "#b45309";
+  } else {
+    el.style.background = "#fef2f2";
+    el.style.color = "#b91c1c";
+  }
+  el.textContent = text;
+  try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+}
+
+async function postLead(payload) {
+  let res;
+  try {
+    res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    return { ok: false, network: true, message: String((e && e.message) || e) };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (res.ok && data && data.success) return { ok: true };
+  const msg = String((data && data.message) || "");
+  const rateLimited = res.status === 429 || /too\s*many|rate\s*limit|limited/i.test(msg);
+  return { ok: false, rateLimited: rateLimited, status: res.status, message: msg };
+}
+
 async function submitDirectLead() {
   if (!activeCar) return;
   const nameEl = document.getElementById("direct-name");
@@ -1230,19 +1276,13 @@ async function submitDirectLead() {
       cbox.classList.add("need");
       cbox.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    statusEl.style.display = "block";
-    statusEl.style.background = "#fef2f2";
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "개인정보 수집·이용에 동의해 주세요.";
+    showLeadStatus(statusEl, "error", "개인정보 수집·이용에 동의해 주세요. 아래 [필수] 동의에 체크한 뒤 다시 눌러주세요.");
     return;
   }
   const name = (nameEl.value || "").trim();
   const phone = (phoneEl.value || "").trim();
   if (!name || !phone) {
-    statusEl.style.display = "block";
-    statusEl.style.background = "#fef2f2";
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "성함과 연락처를 입력해 주세요.";
+    showLeadStatus(statusEl, "error", "성함과 연락처를 입력해 주세요.");
     return;
   }
   btn.disabled = true;
@@ -1250,38 +1290,29 @@ async function submitDirectLead() {
   statusEl.style.display = "none";
   const cond = `${optState.fuel} / ${optState.method} ${optState.term} / ${optState.dep} / ${optState.pre} / ${optState.age} / ${optState.km}`;
   try {
-    const res = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        access_key: "756e3baf-9e6b-4c5a-9955-d63ce3e8b38a",
-        subject: `[현대오토장기렌트 상담신청] ${activeCar.name} - ${name}`,
-        from_name: "현대오토장기렌트",
-        차종: activeCar.name,
-        조건: cond,
-        성함: name,
-        연락처: phone,
-        유입채널: detectChannel(),
-        개인정보동의: "동의함 (개인정보 수집·이용)"
-      })
+    const result = await postLead({
+      access_key: "756e3baf-9e6b-4c5a-9955-d63ce3e8b38a",
+      subject: `[현대오토장기렌트 상담신청] ${activeCar.name} - ${name}`,
+      from_name: "현대오토장기렌트",
+      차종: activeCar.name,
+      조건: cond,
+      성함: name,
+      연락처: phone,
+      유입채널: detectChannel(),
+      개인정보동의: "동의함 (개인정보 수집·이용)"
     });
-    const data = await res.json();
-    if (data && data.success) {
-      statusEl.style.display = "block";
-      statusEl.style.background = "#ecfdf5";
-      statusEl.style.color = "#047857";
-      statusEl.textContent = "✅ 상담 신청이 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.";
+    if (result.ok) {
+      showLeadStatus(statusEl, "ok", "✅ 상담 신청이 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.");
       nameEl.value = "";
       phoneEl.value = "";
       if (consentEl) consentEl.checked = false;
+    } else if (result.rateLimited) {
+      showLeadStatus(statusEl, "warn", "짧은 시간에 신청이 여러 번 이뤄져 잠시 접수가 제한됐어요. 1시간 뒤에 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.");
+    } else if (result.network) {
+      showLeadStatus(statusEl, "error", "인터넷 연결이 불안정해 접수하지 못했습니다. 잠시 후 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.");
     } else {
-      throw new Error((data && data.message) || "접수 실패");
+      showLeadStatus(statusEl, "error", "접수 중 일시 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.");
     }
-  } catch (e) {
-    statusEl.style.display = "block";
-    statusEl.style.background = "#fef2f2";
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "접수 중 일시 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.";
   } finally {
     btn.disabled = false;
     btn.textContent = "바로 상담신청하기";
@@ -1292,14 +1323,20 @@ async function submitDirectLead() {
 function openQuickInquiry(e) {
   if (e) e.preventDefault();
   const st = document.getElementById("quick-status");
-  if (st) st.style.display = "none";
+  if (st) { st.style.display = "none"; st.textContent = ""; }
+  const cbox = document.getElementById("consent-box-quick");
+  if (cbox) cbox.classList.remove("need");
   document.getElementById("quick-bg").classList.add("open");
+  document.body.style.overflow = "hidden";
+  const qm = document.querySelector("#quick-bg .modal");
+  if (qm) qm.scrollTop = 0;
   return false;
 }
 
 function closeQuick(e) {
   if (!e || e.target.id === "quick-bg") {
     document.getElementById("quick-bg").classList.remove("open");
+    document.body.style.overflow = "";
   }
 }
 
@@ -1316,60 +1353,45 @@ async function submitQuickLead() {
       cbox.classList.add("need");
       cbox.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    statusEl.style.display = "block";
-    statusEl.style.background = "#fef2f2";
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "개인정보 수집·이용에 동의해 주세요.";
+    showLeadStatus(statusEl, "error", "개인정보 수집·이용에 동의해 주세요. 아래 [필수] 동의에 체크한 뒤 다시 눌러주세요.");
     return;
   }
   const name = (nameEl.value || "").trim();
   const phone = (phoneEl.value || "").trim();
   const content = (msgEl.value || "").trim();
   if (!name || !phone) {
-    statusEl.style.display = "block";
-    statusEl.style.background = "#fef2f2";
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "성함과 연락처를 입력해 주세요.";
+    showLeadStatus(statusEl, "error", "성함과 연락처를 입력해 주세요.");
     return;
   }
   btn.disabled = true;
   btn.textContent = "접수 중...";
   statusEl.style.display = "none";
   try {
-    const res = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        access_key: "756e3baf-9e6b-4c5a-9955-d63ce3e8b38a",
-        subject: `[현대오토장기렌트 상담신청] 빠른 문의 - ${name}`,
-        from_name: "현대오토장기렌트",
-        상담구분: "빠른 문의 (지금바로 물어보기)",
-        성함: name,
-        연락처: phone,
-        문의내용: content || "간편 문의",
-        유입채널: detectChannel(),
-        개인정보동의: "동의함 (개인정보 수집·이용)",
-        message: `[현대오토장기렌트 빠른 문의]\n성함: ${name}\n연락처: ${phone}\n문의내용: ${content || "간편 문의"}`
-      })
+    const result = await postLead({
+      access_key: "756e3baf-9e6b-4c5a-9955-d63ce3e8b38a",
+      subject: `[현대오토장기렌트 상담신청] 빠른 문의 - ${name}`,
+      from_name: "현대오토장기렌트",
+      상담구분: "빠른 문의 (지금바로 물어보기)",
+      성함: name,
+      연락처: phone,
+      문의내용: content || "간편 문의",
+      유입채널: detectChannel(),
+      개인정보동의: "동의함 (개인정보 수집·이용)",
+      message: `[현대오토장기렌트 빠른 문의]\n성함: ${name}\n연락처: ${phone}\n문의내용: ${content || "간편 문의"}`
     });
-    const data = await res.json();
-    if (data && data.success) {
-      statusEl.style.display = "block";
-      statusEl.style.background = "#ecfdf5";
-      statusEl.style.color = "#047857";
-      statusEl.textContent = "✅ 문의가 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.";
+    if (result.ok) {
+      showLeadStatus(statusEl, "ok", "✅ 문의가 바로 접수되었습니다! 담당자가 확인 후 빠르게 연락드리겠습니다.");
       nameEl.value = "";
       phoneEl.value = "";
       msgEl.value = "";
       consentEl.checked = false;
+    } else if (result.rateLimited) {
+      showLeadStatus(statusEl, "warn", "짧은 시간에 문의가 여러 번 이뤄져 잠시 접수가 제한됐어요. 1시간 뒤에 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.");
+    } else if (result.network) {
+      showLeadStatus(statusEl, "error", "인터넷 연결이 불안정해 접수하지 못했습니다. 잠시 후 다시 시도하시거나 전화(010-3527-8951)로 문의해 주세요.");
     } else {
-      throw new Error((data && data.message) || "접수 실패");
+      showLeadStatus(statusEl, "error", "접수 중 일시 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.");
     }
-  } catch (err) {
-    statusEl.style.display = "block";
-    statusEl.style.background = "#fef2f2";
-    statusEl.style.color = "#b91c1c";
-    statusEl.textContent = "접수 중 일시 오류가 발생했습니다. 전화(010-3527-8951)로 문의해 주세요.";
   } finally {
     btn.disabled = false;
     btn.textContent = "빠른 문의 보내기";
@@ -1379,6 +1401,7 @@ async function submitQuickLead() {
 function closeModal(e) {
   if (!e || e.target.id === "modal-bg") {
     document.getElementById("modal-bg").classList.remove("open");
+    document.body.style.overflow = "";
   }
 }
 
@@ -1386,6 +1409,7 @@ document.addEventListener("keydown", function (ev) {
   if (ev.key === "Escape") {
     document.getElementById("modal-bg").classList.remove("open");
     document.getElementById("quick-bg").classList.remove("open");
+    document.body.style.overflow = "";
   }
 });
 
